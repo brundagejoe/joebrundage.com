@@ -1,14 +1,37 @@
-import { analyze, PRIOR_ALPHA, PRIOR_BETA, type AnalyzeResult } from "bayes-ab"
+import {
+  analyze,
+  analyzeSkeptical,
+  calibrateLiftPrior,
+  normalCdf,
+  observedLogLift,
+  parsePastTestsCsv,
+  PRIOR_ALPHA,
+  PRIOR_BETA,
+  type AnalyzeResult,
+  type CalibrationResult,
+  type SkepticalResult,
+  type SkepticalStatus,
+} from "bayes-ab"
+
+/* The math lives in the bayes-ab package (github.com/brundagejoe/bayes-ab),
+   which the bayes-ab CLI also uses, so the page and the command line cannot
+   disagree. This file parses the form, runs both models on the same counts,
+   and formats numbers. */
+
+export type PriorMode = "lift" | "flat"
 
 export type Inputs = {
   visitorsA: string
   conversionsA: string
   visitorsB: string
   conversionsB: string
-  thresholdPercent: string
-  meaningfulLiftPercent: string
+  prior: PriorMode
+  liftPriorSdPercent: string
   priorAlpha: string
   priorBeta: string
+  thresholdPercent: string
+  maxLossPercent: string
+  meaningfulLiftPercent: string
 }
 
 export type PosteriorPoint = {
@@ -23,377 +46,265 @@ export type LiftDensityPoint = {
   density: number
 }
 
-export type EvidenceStrength = "Low" | "Moderate" | "Strong"
-export type ExperimentMaturity = "Early" | "Building" | "Mature"
-export type ChosenVariant = "Variant A" | "Variant B"
-
-export type WaitingScenario = {
-  extraVisitorsPerVariant: number
-  expectedRegretAfterWaiting: number
-  valueOfWaiting: number
+export type SensitivityRow = {
+  liftPriorSd: number
+  status: SkepticalStatus
+  median: number
+  lower: number
+  upper: number
+  current: boolean
 }
 
-export type AnalysisResult = {
-  meaningfulLift: number
-  decisionThreshold: number
-  priorAlpha: number
-  priorBeta: number
-  visitorsA: number
-  conversionsA: number
-  visitorsB: number
-  conversionsB: number
-  posteriorAlphaA: number
-  posteriorBetaA: number
-  posteriorAlphaB: number
-  posteriorBetaB: number
-  observedRateA: number
-  observedRateB: number
-  posteriorMeanA: number
-  posteriorMeanB: number
-  probabilityBBeatsA: number
-  probabilityABeatsB: number
-  probabilityMeaningfulLift: number
-  probabilityMeaningfulHarm: number
-  probabilityImprovesOnePercent: number
-  probabilityImprovesFivePercent: number
-  probabilityHarmFivePercent: number
-  probabilityHarmTenPercent: number
-  probabilityTreatmentHarmful: number
-  expectedLossIfShipA: number
-  expectedLossIfShipB: number
-  observedAbsoluteDifference: number
-  posteriorAbsoluteDifference: number
-  observedRelativeLift: number | null
-  posteriorRelativeLift: number
-  liftCredibleIntervalLower: number
-  liftCredibleIntervalUpper: number
-  absoluteDiffCredibleIntervalLower: number
-  absoluteDiffCredibleIntervalUpper: number
-  pValueTwoSided: number
-  chartData: PosteriorPoint[]
-  liftDensity: LiftDensityPoint[]
-  liftMedian: number
-  liftInnerIntervalLower: number
-  liftInnerIntervalUpper: number
-  requiredVisitorsPerVariant: number
+export type StaircaseRow = {
+  label: string
+  probability: number
+  emphasis?: boolean
+}
+
+export type BridgePoint = {
   visitorsPerVariant: number
-  totalConversions: number
-  recommendedConversionsPerVariant: number
-  additionalVisitorsForStableEstimate: number
-  detectableEffectRelative: number
-  evidenceStrength: EvidenceStrength
-  experimentMaturity: ExperimentMaturity
-  maturityProgress: number
-  decisionStatus:
-    "Ship Variant B" | "Keep Variant A" | "Continue test" | "Inconclusive"
-  chosenVariantNow: ChosenVariant
-  expectedRegretIfShipNow: number
-  waitingScenarios: WaitingScenario[]
+  liftPrior: number
+  flat: number
 }
 
-function parseWholeNumber(value: string): number | null {
-  if (!/^\d+$/.test(value.trim())) {
-    return null
-  }
-
-  const parsed = Number(value)
-  if (!Number.isSafeInteger(parsed) || parsed < 0) {
-    return null
-  }
-
-  return parsed
+export type BridgeScenario = {
+  trueLift: number
+  points: BridgePoint[]
+  /** Visitors per variant where the two estimates first come within BRIDGE_GAP of each other. */
+  meetsAt: number | null
 }
 
-function parsePositiveWholeNumber(value: string): number | null {
-  const parsed = parseWholeNumber(value)
-  if (parsed === null || parsed < 1) {
-    return null
-  }
-  return parsed
+export type Analysis = {
+  mode: PriorMode
+  liftPrior: SkepticalResult
+  sensitivity: SensitivityRow[]
+  flat: AnalyzeResult
+  rateChart: PosteriorPoint[]
+  staircase: StaircaseRow[]
+  bridge: BridgeScenario[]
 }
 
-export function parsePercent(value: string): number | null {
-  const parsed = Number(value)
-  if (!Number.isFinite(parsed)) {
-    return null
-  }
-  return parsed
+const DEFAULT_INPUTS: Inputs = {
+  visitorsA: "10000",
+  conversionsA: "200",
+  visitorsB: "10000",
+  conversionsB: "230",
+  prior: "lift",
+  liftPriorSdPercent: "4",
+  priorAlpha: String(PRIOR_ALPHA),
+  priorBeta: String(PRIOR_BETA),
+  thresholdPercent: "95",
+  maxLossPercent: "0.1",
+  meaningfulLiftPercent: "5",
 }
 
-export function formatPercent(value: number, digits = 2): string {
-  return `${(value * 100).toFixed(digits)}%`
-}
-
-export function formatRelativeLift(value: number | null, digits = 2): string {
-  if (value === null) {
-    return "n/a"
-  }
-
-  return `${value < 0 ? "−" : "+"}${Math.abs(value * 100).toFixed(digits)}%`
-}
-
-export function formatPercentagePoints(value: number, digits = 2): string {
-  const points = value * 100
-  return `${points < 0 ? "−" : "+"}${Math.abs(points).toFixed(digits)} pp`
-}
-
-export function formatUnsignedPercentagePoints(
-  value: number,
-  digits = 2
-): string {
-  return `${(value * 100).toFixed(digits)} pp`
-}
-
-export function formatCount(value: number): string {
-  return Math.round(value).toLocaleString("en-US")
-}
-
-export function formatExpectedMissedConversions(
-  regretRate: number,
-  visitors: number,
-  digits?: number
-): string {
-  const missedConversions = regretRate * visitors
-  const resolvedDigits =
-    digits ?? (missedConversions < 1 ? 2 : missedConversions < 10 ? 1 : 0)
-
-  return `${missedConversions.toFixed(resolvedDigits)} per ${visitors.toLocaleString(
-    "en-US"
-  )} visitors`
-}
-
-/* The math lives in the bayes-ab package (github.com/brundagejoe/bayes-ab),
-   which the bayes-ab CLI also uses, so the page and the command line cannot
-   disagree. This file only parses the form, maps the library's result onto
-   the shape the page renders, and formats numbers. */
-
-export const DEFAULT_PRIOR_ALPHA = PRIOR_ALPHA
-export const DEFAULT_PRIOR_BETA = PRIOR_BETA
-
-export function isFlatPrior(alpha: number, beta: number): boolean {
-  return alpha === DEFAULT_PRIOR_ALPHA && beta === DEFAULT_PRIOR_BETA
-}
-
-/* Beta parameters print as whole numbers with separators, or to three
-   decimals when fractional (a Jeffreys 0.5, or a posterior built on one). */
-export function formatBetaParameter(value: number): string {
-  if (Number.isInteger(value)) return formatCount(value)
-  return value.toLocaleString("en-US", { maximumFractionDigits: 3 })
-}
-
-function parsePositiveNumber(value: string): number | null {
-  const trimmed = value.trim()
-  if (trimmed === "") {
-    return null
-  }
-  const parsed = Number(trimmed)
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    return null
-  }
-  return parsed
-}
-
-/* A rule-of-thumb floor the page shows next to the sample-size estimate. */
-const RECOMMENDED_CONVERSIONS_PER_VARIANT = 200
-
-const DECISION_STATUS: Record<
-  AnalyzeResult["decision"]["status"],
-  AnalysisResult["decisionStatus"]
-> = {
-  ship_b: "Ship Variant B",
-  keep_a: "Keep Variant A",
-  continue: "Continue test",
-  inconclusive: "Inconclusive",
-}
-
-const EVIDENCE_STRENGTH: Record<
-  AnalyzeResult["decision"]["evidence"],
-  EvidenceStrength
-> = {
-  low: "Low",
-  moderate: "Moderate",
-  strong: "Strong",
-}
-
-const EXPERIMENT_MATURITY: Record<
-  AnalyzeResult["decision"]["maturity"],
-  ExperimentMaturity
-> = {
-  early: "Early",
-  building: "Building",
-  mature: "Mature",
-}
-
-function calculateAnalysis({
-  visitorsA,
-  conversionsA,
-  visitorsB,
-  conversionsB,
-  decisionThreshold,
-  meaningfulLift,
-  priorAlpha = DEFAULT_PRIOR_ALPHA,
-  priorBeta = DEFAULT_PRIOR_BETA,
-}: {
-  visitorsA: number
-  conversionsA: number
-  visitorsB: number
-  conversionsB: number
-  decisionThreshold: number
-  meaningfulLift: number
-  priorAlpha?: number
-  priorBeta?: number
-}): AnalysisResult {
-  const result = analyze({
-    visitorsA,
-    conversionsA,
-    visitorsB,
-    conversionsB,
-    threshold: decisionThreshold,
-    minEffect: meaningfulLift,
-    prior: [priorAlpha, priorBeta],
-    includeChart: true,
-  })
-  const { decision, probability, effect, expectedLoss, variants, sampleSize } =
-    result
-
-  return {
-    meaningfulLift,
-    decisionThreshold,
-    priorAlpha,
-    priorBeta,
-    visitorsA,
-    conversionsA,
-    visitorsB,
-    conversionsB,
-    posteriorAlphaA: variants.A.posterior[0],
-    posteriorBetaA: variants.A.posterior[1],
-    posteriorAlphaB: variants.B.posterior[0],
-    posteriorBetaB: variants.B.posterior[1],
-    observedRateA: variants.A.rate,
-    observedRateB: variants.B.rate,
-    posteriorMeanA: variants.A.posteriorMean,
-    posteriorMeanB: variants.B.posteriorMean,
-    probabilityBBeatsA: probability.bBeatsA,
-    probabilityABeatsB: probability.aBeatsB,
-    probabilityMeaningfulLift: probability.meaningfulLift,
-    probabilityMeaningfulHarm: probability.meaningfulHarm,
-    probabilityImprovesOnePercent: probability.liftAbove1pct,
-    probabilityImprovesFivePercent: probability.liftAbove5pct,
-    probabilityHarmFivePercent: probability.harmBeyond5pct,
-    probabilityHarmTenPercent: probability.harmBeyond10pct,
-    probabilityTreatmentHarmful: probability.harmful,
-    expectedLossIfShipA: expectedLoss.shipA,
-    expectedLossIfShipB: expectedLoss.shipB,
-    observedAbsoluteDifference: effect.observedAbsoluteDiff,
-    posteriorAbsoluteDifference: effect.absoluteDiff,
-    observedRelativeLift: effect.observedRelativeLift,
-    posteriorRelativeLift: effect.relativeLift,
-    liftCredibleIntervalLower: effect.relativeLiftCI95[0],
-    liftCredibleIntervalUpper: effect.relativeLiftCI95[1],
-    absoluteDiffCredibleIntervalLower: effect.absoluteDiffCI95[0],
-    absoluteDiffCredibleIntervalUpper: effect.absoluteDiffCI95[1],
-    pValueTwoSided: result.frequentist.pValueTwoSided,
-    chartData: (result.chart ?? []).map((point) => ({
-      conversionRatePercent: point.rate * 100,
-      variantA: point.densityA,
-      variantB: point.densityB,
-      overlap: Math.min(point.densityA, point.densityB),
-    })),
-    liftDensity: result.liftChart ?? [],
-    liftMedian: effect.relativeLiftMedian,
-    liftInnerIntervalLower: effect.relativeLiftIQR[0],
-    liftInnerIntervalUpper: effect.relativeLiftIQR[1],
-    requiredVisitorsPerVariant: sampleSize.requiredPerVariant,
-    visitorsPerVariant: Math.round((visitorsA + visitorsB) / 2),
-    totalConversions: conversionsA + conversionsB,
-    recommendedConversionsPerVariant: RECOMMENDED_CONVERSIONS_PER_VARIANT,
-    additionalVisitorsForStableEstimate: sampleSize.additionalPerVariant,
-    detectableEffectRelative: sampleSize.detectableEffectNow,
-    evidenceStrength: EVIDENCE_STRENGTH[decision.evidence],
-    experimentMaturity: EXPERIMENT_MATURITY[decision.maturity],
-    maturityProgress: decision.maturityProgress,
-    decisionStatus: DECISION_STATUS[decision.status],
-    chosenVariantNow:
-      decision.bayesActionNow === "B" ? "Variant B" : "Variant A",
-    expectedRegretIfShipNow: decision.expectedRegretNow,
-    waitingScenarios: result.waiting.map((scenario) => ({
-      extraVisitorsPerVariant: scenario.extraPerVariant,
-      expectedRegretAfterWaiting: scenario.expectedRegret,
-      valueOfWaiting: scenario.valueOfWaiting,
-    })),
-  }
-}
+const PARAM_KEYS = Object.keys(DEFAULT_INPUTS) as (keyof Inputs)[]
 
 export function getInitialInputs(): Inputs {
-  return {
-    visitorsA: "12000",
-    conversionsA: "660",
-    visitorsB: "11850",
-    conversionsB: "714",
-    thresholdPercent: "95",
-    meaningfulLiftPercent: "10",
-    priorAlpha: String(DEFAULT_PRIOR_ALPHA),
-    priorBeta: String(DEFAULT_PRIOR_BETA),
-  }
+  return { ...DEFAULT_INPUTS }
 }
 
 export function getInputsFromSearchParams(
   searchParams: URLSearchParams
 ): Inputs {
-  const defaults = getInitialInputs()
-
-  return {
-    visitorsA: searchParams.get("visitorsA") ?? defaults.visitorsA,
-    conversionsA: searchParams.get("conversionsA") ?? defaults.conversionsA,
-    visitorsB: searchParams.get("visitorsB") ?? defaults.visitorsB,
-    conversionsB: searchParams.get("conversionsB") ?? defaults.conversionsB,
-    thresholdPercent:
-      searchParams.get("thresholdPercent") ?? defaults.thresholdPercent,
-    meaningfulLiftPercent:
-      searchParams.get("meaningfulLiftPercent") ??
-      defaults.meaningfulLiftPercent,
-    priorAlpha: searchParams.get("priorAlpha") ?? defaults.priorAlpha,
-    priorBeta: searchParams.get("priorBeta") ?? defaults.priorBeta,
+  const inputs = getInitialInputs()
+  for (const key of PARAM_KEYS) {
+    const value = searchParams.get(key)
+    if (value === null) continue
+    if (key === "prior") {
+      inputs.prior = value === "flat" ? "flat" : "lift"
+    } else {
+      inputs[key] = value
+    }
   }
+  return inputs
 }
 
 export function createSearchParamsFromInputs(inputs: Inputs): URLSearchParams {
   const searchParams = new URLSearchParams()
-
-  searchParams.set("visitorsA", inputs.visitorsA)
-  searchParams.set("conversionsA", inputs.conversionsA)
-  searchParams.set("visitorsB", inputs.visitorsB)
-  searchParams.set("conversionsB", inputs.conversionsB)
-  searchParams.set("thresholdPercent", inputs.thresholdPercent)
-  searchParams.set("meaningfulLiftPercent", inputs.meaningfulLiftPercent)
-
-  /* The flat default stays out of the URL, so links shared before priors
-     were adjustable and links using the default look the same. */
-  const priorAlpha = parsePositiveNumber(inputs.priorAlpha)
-  const priorBeta = parsePositiveNumber(inputs.priorBeta)
-  if (
-    priorAlpha === null ||
-    priorBeta === null ||
-    !isFlatPrior(priorAlpha, priorBeta)
-  ) {
-    searchParams.set("priorAlpha", inputs.priorAlpha)
-    searchParams.set("priorBeta", inputs.priorBeta)
-  }
-
+  for (const key of PARAM_KEYS) searchParams.set(key, inputs[key])
   return searchParams
+}
+
+function parseWholeNumber(value: string): number | null {
+  const cleaned = value.trim().replace(/[,_\s]/g, "")
+  if (!/^\d+$/.test(cleaned)) return null
+  const parsed = Number(cleaned)
+  return Number.isSafeInteger(parsed) ? parsed : null
+}
+
+function parsePercent(value: string): number | null {
+  const cleaned = value.trim().replace(/%$/, "")
+  if (cleaned === "") return null
+  const parsed = Number(cleaned)
+  return Number.isFinite(parsed) ? parsed / 100 : null
+}
+
+function parsePositiveNumber(value: string): number | null {
+  const trimmed = value.trim()
+  if (trimmed === "") return null
+  const parsed = Number(trimmed)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
+const SENSITIVITY_FACTORS = [0.5, 1, 1.5]
+const UPSIDE_CUTS = [0, 0.01, 0.05, 0.1]
+const DOWNSIDE_CUTS = [0, 0.05, 0.1]
+
+function percentLabel(cut: number): string {
+  return `${Number((cut * 100).toFixed(1))}%`
+}
+
+function buildStaircase(
+  bar: number,
+  above: (cut: number) => number,
+  below: (cut: number) => number
+): StaircaseRow[] {
+  const cuts = (base: number[]) =>
+    [...new Set([...base, bar])].sort((a, b) => a - b)
+  const describe = (direction: string, cut: number) =>
+    cut === 0
+      ? `B is ${direction} than A at all`
+      : `B is ${direction} by more than ${percentLabel(cut)}${cut === bar ? " (your bar)" : ""}`
+  return [
+    ...cuts(UPSIDE_CUTS).map((cut) => ({
+      label: describe("better", cut),
+      probability: above(cut),
+      emphasis: cut === bar,
+    })),
+    ...cuts(DOWNSIDE_CUTS).map((cut) => ({
+      label: describe("worse", cut),
+      probability: below(cut),
+      emphasis: cut === bar,
+    })),
+  ].filter((row) => Number.isFinite(row.probability))
+}
+
+/* The lift-prior posterior is normal on the log lift, so the chance of
+   clearing any cut is one normalCdf. */
+function liftPriorStaircase(
+  result: SkepticalResult,
+  bar: number
+): StaircaseRow[] {
+  const { posteriorMean: m, posteriorSd: s } = result.logLift
+  return buildStaircase(
+    bar,
+    (cut) => 1 - normalCdf((Math.log(1 + cut) - m) / s),
+    (cut) => normalCdf((Math.log(1 - cut) - m) / s)
+  )
+}
+
+/* The flat model samples its lift, and the library reports only these cuts. */
+function flatStaircase(result: AnalyzeResult, bar: number): StaircaseRow[] {
+  const { probability: p } = result
+  const above = new Map([
+    [0, p.bBeatsA],
+    [0.01, p.liftAbove1pct],
+    [0.05, p.liftAbove5pct],
+    [bar, p.meaningfulLift],
+  ])
+  const below = new Map([
+    [0, p.harmful],
+    [0.05, p.harmBeyond5pct],
+    [0.1, p.harmBeyond10pct],
+    [bar, p.meaningfulHarm],
+  ])
+  return buildStaircase(
+    bar,
+    (cut) => above.get(cut) ?? Number.NaN,
+    (cut) => below.get(cut) ?? Number.NaN
+  )
+}
+
+export const BRIDGE_GAP = 0.01
+const BRIDGE_STEPS = 48
+const BRIDGE_MARGIN = 1.6
+const BRIDGE_MIN_MULTIPLE = 4
+const BRIDGE_MAX_MULTIPLE = 100
+
+/* The flat model's median lift, from a normal approximation to each arm's
+   log rate under its Beta posterior. The projection runs dozens of these per
+   recompute, too many for the sampled analysis. */
+function flatMedianLift(
+  counts: { cA: number; nA: number; cB: number; nB: number },
+  prior: [number, number]
+): number {
+  const logMean = (c: number, n: number) => {
+    const alpha = prior[0] + c
+    const beta = prior[1] + n - c
+    return Math.log(alpha / (alpha + beta))
+  }
+  return (
+    Math.exp(logMean(counts.cB, counts.nB) - logMean(counts.cA, counts.nA)) - 1
+  )
+}
+
+/* Both estimates if traffic keeps coming and the true lift is trueLift:
+   the counts so far, plus future visitors converting at A's observed rate
+   and at that rate times 1 + trueLift. */
+/* Both estimates if traffic keeps coming and the true lift is trueLift:
+   the counts so far, plus future visitors converting at A's observed rate
+   and at that rate times 1 + trueLift. Expected counts stay fractional so
+   the curves are smooth; both estimates are closed form. */
+function projectBridge(
+  counts: {
+    visitorsA: number
+    conversionsA: number
+    visitorsB: number
+    conversionsB: number
+  },
+  trueLift: number,
+  horizon: number,
+  liftPriorSd: number,
+  prior: [number, number]
+): BridgeScenario {
+  const now = Math.min(counts.visitorsA, counts.visitorsB)
+  const rateA = counts.conversionsA / counts.visitorsA
+  const rateB = Math.min(rateA * (1 + trueLift), 1)
+  const priorWeight = 1 / (liftPriorSd * liftPriorSd)
+
+  const points = Array.from({ length: BRIDGE_STEPS }, (_, index) => {
+    const total = now * (horizon / now) ** (index / (BRIDGE_STEPS - 1))
+    const extra = total - now
+    const nA = counts.visitorsA + extra
+    const nB = counts.visitorsB + extra
+    const cA = counts.conversionsA + extra * rateA
+    const cB = counts.conversionsB + extra * rateB
+    const { logLift, noise } = observedLogLift(nA, cA, nB, cB)
+    const dataWeight = 1 / (noise * noise)
+    const posteriorMean = (dataWeight * logLift) / (priorWeight + dataWeight)
+    return {
+      visitorsPerVariant: Math.round(total),
+      liftPrior: Math.exp(posteriorMean) - 1,
+      flat: flatMedianLift({ cA, nA, cB, nB }, prior),
+    }
+  })
+
+  const meeting = points.find(
+    (point) => Math.abs(point.liftPrior - point.flat) < BRIDGE_GAP
+  )
+  return {
+    trueLift,
+    points,
+    meetsAt: meeting ? meeting.visitorsPerVariant : null,
+  }
 }
 
 export function validateAndCalculate(
   inputs: Inputs
-): { error: string; result: null } | { error: null; result: AnalysisResult } {
-  const visitorsA = parsePositiveWholeNumber(inputs.visitorsA)
+): { error: string; analysis: null } | { error: null; analysis: Analysis } {
+  const visitorsA = parseWholeNumber(inputs.visitorsA)
   const conversionsA = parseWholeNumber(inputs.conversionsA)
-  const visitorsB = parsePositiveWholeNumber(inputs.visitorsB)
+  const visitorsB = parseWholeNumber(inputs.visitorsB)
   const conversionsB = parseWholeNumber(inputs.conversionsB)
-  const decisionThreshold = parsePercent(inputs.thresholdPercent)
-  const practicalThreshold = parsePercent(inputs.meaningfulLiftPercent)
+  const liftPriorSd = parsePercent(inputs.liftPriorSdPercent)
   const priorAlpha = parsePositiveNumber(inputs.priorAlpha)
   const priorBeta = parsePositiveNumber(inputs.priorBeta)
+  const threshold = parsePercent(inputs.thresholdPercent)
+  const maxRelativeLoss = parsePercent(inputs.maxLossPercent)
+  const minEffect = parsePercent(inputs.meaningfulLiftPercent)
+
+  const fail = (error: string) => ({ error, analysis: null })
 
   if (
     visitorsA === null ||
@@ -401,70 +312,190 @@ export function validateAndCalculate(
     visitorsB === null ||
     conversionsB === null
   ) {
-    return {
-      error: "Traffic and conversions must be whole numbers.",
-      result: null,
-    }
+    return fail("Visitors and conversions must be whole numbers.")
   }
-
+  if (visitorsA < 1 || visitorsB < 1) {
+    return fail("Each variant needs at least one visitor.")
+  }
   if (conversionsA > visitorsA || conversionsB > visitorsB) {
-    return {
-      error: "Conversions cannot exceed visitors.",
-      result: null,
-    }
+    return fail("Conversions cannot exceed visitors.")
   }
-
-  if (
-    decisionThreshold === null ||
-    decisionThreshold <= 50 ||
-    decisionThreshold >= 100
-  ) {
-    return {
-      error: "Decision threshold must be a percent between 50 and 100.",
-      result: null,
-    }
+  if (liftPriorSd === null || liftPriorSd <= 0 || liftPriorSd > 0.5) {
+    return fail("Typical lift must be a percent above 0 and at most 50.")
   }
-
-  if (
-    practicalThreshold === null ||
-    practicalThreshold < 0 ||
-    practicalThreshold >= 100
-  ) {
-    return {
-      error: "Minimum meaningful lift must be a percent between 0 and 100.",
-      result: null,
-    }
-  }
-
   if (priorAlpha === null || priorBeta === null) {
-    return {
-      error: "Prior α and β must be numbers greater than 0.",
-      result: null,
-    }
+    return fail("Prior alpha and beta must be numbers greater than 0.")
   }
+  if (threshold === null || threshold <= 0.5 || threshold >= 1) {
+    return fail("Act above must be a percent between 50 and 100.")
+  }
+  if (maxRelativeLoss === null || maxRelativeLoss < 0 || maxRelativeLoss >= 1) {
+    return fail("Max loss must be a percent from 0 up to 100.")
+  }
+  if (minEffect === null || minEffect < 0 || minEffect >= 1) {
+    return fail("Worth having must be a percent from 0 up to 100.")
+  }
+
+  const counts = { visitorsA, conversionsA, visitorsB, conversionsB }
+  const rules = { threshold, maxRelativeLoss, minEffect }
+
+  const liftPrior = analyzeSkeptical({
+    ...counts,
+    ...rules,
+    liftPriorSd,
+    includeChart: true,
+  })
+  /* The library's sensitivity rows carry the decision and the estimate; the
+     figure also wants each interval, so rerun the cheap closed form. */
+  const sensitivity = SENSITIVITY_FACTORS.map((factor) => {
+    const row =
+      factor === 1
+        ? liftPrior
+        : analyzeSkeptical({
+            ...counts,
+            ...rules,
+            liftPriorSd: liftPriorSd * factor,
+          })
+    return {
+      liftPriorSd: liftPriorSd * factor,
+      status: row.decision.status,
+      median: row.effect.relativeLift,
+      lower: row.effect.relativeLiftCI95[0],
+      upper: row.effect.relativeLiftCI95[1],
+      current: factor === 1,
+    }
+  })
+
+  const flat = analyze({
+    ...counts,
+    threshold,
+    minEffect,
+    prior: [priorAlpha, priorBeta],
+    includeChart: true,
+  })
+
+  const now = Math.min(visitorsA, visitorsB)
+  const scenarioLifts = [
+    liftPrior.effect.observedRelativeLift ?? 0,
+    liftPrior.effect.relativeLift,
+  ]
+  const project = (horizon: number) =>
+    scenarioLifts.map((trueLift) =>
+      projectBridge(counts, trueLift, horizon, liftPriorSd, [
+        priorAlpha,
+        priorBeta,
+      ])
+    )
+  /* Run out to the cap once to find where each scenario's lines meet, then
+     draw only as far as the later meeting needs. */
+  const farthest = now * BRIDGE_MAX_MULTIPLE
+  const meetings = project(farthest).map(
+    (scenario) => scenario.meetsAt ?? farthest
+  )
+  const bridge = project(
+    Math.min(
+      Math.max(
+        Math.max(...meetings) * BRIDGE_MARGIN,
+        now * BRIDGE_MIN_MULTIPLE
+      ),
+      farthest
+    )
+  )
 
   return {
     error: null,
-    result: calculateAnalysis({
-      visitorsA,
-      conversionsA,
-      visitorsB,
-      conversionsB,
-      decisionThreshold: decisionThreshold / 100,
-      meaningfulLift: practicalThreshold / 100,
-      priorAlpha,
-      priorBeta,
-    }),
+    analysis: {
+      bridge,
+      mode: inputs.prior,
+      liftPrior,
+      sensitivity,
+      flat,
+      rateChart: (flat.chart ?? []).map((point) => ({
+        conversionRatePercent: point.rate * 100,
+        variantA: point.densityA,
+        variantB: point.densityB,
+        overlap: Math.min(point.densityA, point.densityB),
+      })),
+      staircase:
+        inputs.prior === "lift"
+          ? liftPriorStaircase(liftPrior, minEffect)
+          : flatStaircase(flat, minEffect),
+    },
   }
 }
 
-export function getInitialResult(): AnalysisResult {
-  return calculateAnalysis({
-    visitorsA: 12000,
-    conversionsA: 660,
-    visitorsB: 11850,
-    conversionsB: 714,
-    decisionThreshold: 0.95,
-    meaningfulLift: 0.1,
-  })
+export function getInitialAnalysis(): Analysis {
+  const state = validateAndCalculate(DEFAULT_INPUTS)
+  if (!state.analysis) throw new Error(state.error)
+  return state.analysis
+}
+
+export const LIFT_PRIOR_STATUS_LABEL: Record<SkepticalStatus, string> = {
+  ship_b: "Ship B",
+  keep_a: "Keep A",
+  continue: "Keep running",
+  no_meaningful_difference: "Call it a tie",
+}
+
+export const FLAT_STATUS_LABEL: Record<
+  AnalyzeResult["decision"]["status"],
+  string
+> = {
+  ship_b: "Ship B",
+  keep_a: "Keep A",
+  continue: "Keep running",
+  inconclusive: "No call yet",
+}
+
+export const EXAMPLE_PAST_TESTS = `visitorsA,conversionsA,visitorsB,conversionsB
+150000,2984,150000,3000
+240000,4810,240000,4696
+200000,4046,200000,4064
+240000,4703,240000,4809
+150000,3031,150000,3056
+120000,2392,120000,2342
+240000,4832,240000,5158
+240000,4773,240000,4529
+200000,4069,200000,3645
+180000,3626,180000,3736
+150000,3081,150000,3010
+200000,3938,200000,3700
+180000,3587,180000,3465
+120000,2492,120000,2369
+150000,2954,150000,2899`
+
+export function calibrate(
+  text: string
+):
+  | { error: string; calibration: null }
+  | { error: null; calibration: CalibrationResult } {
+  try {
+    return {
+      error: null,
+      calibration: calibrateLiftPrior(parsePastTestsCsv(text)),
+    }
+  } catch (error) {
+    return {
+      error: error instanceof Error ? error.message : String(error),
+      calibration: null,
+    }
+  }
+}
+
+/** A prior spread as the input shows it: one decimal, trailing zero dropped. */
+export function formatSpreadInput(liftPriorSd: number): string {
+  return String(Number((liftPriorSd * 100).toFixed(1)))
+}
+
+export function formatPercent(value: number, digits = 1): string {
+  return `${(value * 100).toFixed(digits)}%`
+}
+
+export function formatCount(value: number): string {
+  return Math.round(value).toLocaleString("en-US")
+}
+
+export function formatLossPoints(value: number): string {
+  const points = value * 100
+  return `${points.toFixed(points >= 0.01 ? 3 : 4)} pp`
 }
