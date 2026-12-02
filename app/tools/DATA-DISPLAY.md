@@ -199,9 +199,8 @@ Write the SVG. The pattern is in `figures.tsx`:
 frame itself reports the range of the data — a free extra encoding.
 
 **Don't hide a flat result by cropping the axis.** If a quantity barely moves,
-a zero baseline that shows it barely moving *is the finding*. Figure 4 on the
-reference page looks empty on purpose: waiting buys you almost nothing, and the
-empty space says so.
+a zero baseline that shows it barely moving *is the finding*. A figure that
+looks nearly empty for that reason is doing its job; the empty space says so.
 
 ## 11. Floating-point math and hydration
 

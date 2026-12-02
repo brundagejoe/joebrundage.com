@@ -39,14 +39,7 @@ export const TOOLS: ToolDefinition[] = [
     title: "Bayesian A/B Test Calculator",
     href: "/tools/bayesian-ab-test",
     description:
-      "Enter visitors and conversions for two variants to see the chance B beats A, the plausible size of the lift, and the expected cost of shipping today.",
-  },
-  {
-    code: "SABT",
-    title: "Skeptical A/B Test Calculator",
-    href: "/tools/skeptical-ab-test",
-    description:
-      "A Bayesian A/B test that expects most lifts to be small: noisy early wins get pulled toward zero, and you can set that prior from your own past tests.",
+      "Enter visitors and conversions for two variants to see the chance B beats A and the plausible size of the lift, with a prior that pulls noisy early wins toward zero.",
   },
   {
     code: "BABTP",
