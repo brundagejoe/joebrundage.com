@@ -14,25 +14,9 @@ export function Header() {
   const pathname = usePathname()
   const currentPathname = pathname ?? ""
 
-  const navItems = [
-    { href: "/projects", label: "Projects" },
-    { href: "/tools", label: "Tools" },
-    { href: "/#contact", label: "Contact" },
-  ]
+  const navItems = [{ href: "/tools", label: "Tools" }]
 
-  const isActive = (href: string) => {
-    // Contact is an anchor link, never active
-    if (href === "/#contact") {
-      return false
-    }
-    // Projects is active for nested project pages.
-    if (href === "/projects") {
-      return (
-        currentPathname === "/projects" || currentPathname.startsWith("/projects/")
-      )
-    }
-    return currentPathname === href
-  }
+  const isActive = (href: string) => currentPathname === href
 
   return (
     <>
