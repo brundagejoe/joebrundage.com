@@ -77,7 +77,8 @@ export default function Page() {
           <Link href="https://brundagejoe.github.io/connect-actors/" external>
             favorite games to play
           </Link>
-          , and codifying it on a website has made us play it so much more.
+          , and building a web version of it has made us play it so much more
+          (in part, because it settles arguments).
           It’s simple and fun. Probably my most used project.
         </Project>
         <Project title="My local dev setup">
