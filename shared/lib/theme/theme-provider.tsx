@@ -11,14 +11,16 @@ import {
   type AppTheme,
 } from "./theme-utils"
 
-function ThemeRouteSync({ isToolsRoute }: { isToolsRoute: boolean }) {
+// Terminal was a theme until it was retired; move anyone
+// who still has it saved back to the system theme.
+function RetiredThemeSync() {
   const { theme, setTheme } = useTheme()
 
   React.useEffect(() => {
-    if (!isToolsRoute && theme === "terminal") {
-      setTheme("light")
+    if (theme === "terminal") {
+      setTheme("system")
     }
-  }, [isToolsRoute, theme, setTheme])
+  }, [theme, setTheme])
 
   return null
 }
@@ -50,11 +52,11 @@ export function ThemeProvider({
       defaultTheme="system"
       enableSystem
       storageKey={storageKey}
-      themes={["light", "dark", "terminal", "system"]}
+      themes={["light", "dark", "system"]}
       disableTransitionOnChange={false}
       {...props}
     >
-      <ThemeRouteSync isToolsRoute={!!isToolsRoute} />
+      <RetiredThemeSync />
       {children}
     </NextThemesProvider>
   )

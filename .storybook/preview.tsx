@@ -51,7 +51,6 @@ const preview: Preview = {
         items: [
           { value: "light", title: "Light" },
           { value: "dark", title: "Dark" },
-          { value: "terminal", title: "Terminal" },
         ],
         dynamicTitle: true,
       },
@@ -64,14 +63,10 @@ const preview: Preview = {
       if (typeof document !== "undefined") {
         const root = document.documentElement
 
-        root.classList.remove("dark", "terminal")
+        root.classList.remove("dark")
 
         if (theme === "dark") {
           root.classList.add("dark")
-        }
-
-        if (theme === "terminal") {
-          root.classList.add("dark", "terminal")
         }
       }
 

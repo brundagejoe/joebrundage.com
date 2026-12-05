@@ -59,7 +59,7 @@ export const ThemeMatrixStory: Story = {
     <ThemeMatrix
       render={() => (
         <Inline className="justify-between">
-          <Label htmlFor="theme-switch">Terminal mode</Label>
+          <Label htmlFor="theme-switch">Dark mode</Label>
           <SwitchDemo id="theme-switch" checked />
         </Inline>
       )}

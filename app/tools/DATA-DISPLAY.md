@@ -163,13 +163,10 @@ Two things to remember when mixing:
   digit never drops below the baseline in a table; the data classes add
   `tabular-nums` so digits sit in fixed columns.
 
-The `terminal` theme overrides all of these back to its mono face. Any new
-`.plate-*` class must be added to that override or it will break the theme.
-
 ## 9. Color
 
 Draw SVG in `currentColor` with opacity, never a fixed hex or a theme token.
-One set of geometry then works in light, dark, and terminal with no palette per
+One set of geometry then works in light and dark with no palette per
 theme, and the lint rule against raw colors never fires.
 
 ```tsx
@@ -285,7 +282,7 @@ italic serif sits well next to the text face.
 - [ ] Captions are sentences with live numbers, not panel titles.
 - [ ] Serif for prose and in-sentence numbers; sans for labels, chart text, and
       scanned columns.
-- [ ] SVG is `currentColor`; verified in light, dark, **and** terminal.
+- [ ] SVG is `currentColor`; verified in light **and** dark.
 - [ ] Axes are range frames; no gridlines unless a reader must read values off
       the plot.
 - [ ] Tables have no vertical rules and use tabular numerals.

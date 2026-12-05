@@ -2,12 +2,12 @@ import * as React from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-const THEMES = ["light", "dark", "terminal"] as const
+const THEMES = ["light", "dark"] as const
 
 type ThemeName = (typeof THEMES)[number]
 
 function applyThemeClass(theme: ThemeName) {
-  return theme === "terminal" ? "dark terminal" : theme === "dark" ? "dark" : ""
+  return theme === "dark" ? "dark" : ""
 }
 
 export function StorySurface({

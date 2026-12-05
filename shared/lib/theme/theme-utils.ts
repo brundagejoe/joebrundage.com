@@ -1,7 +1,7 @@
 export const SITE_THEME_STORAGE_KEY = "theme"
 export const TOOLS_THEME_STORAGE_KEY = "tools-theme"
 
-export type AppTheme = "light" | "dark" | "system" | "terminal"
+export type AppTheme = "light" | "dark" | "system"
 export type ResolvedAppTheme = Exclude<AppTheme, "system">
 
 export function isToolsPath(pathname?: string | null): boolean {
@@ -12,9 +12,5 @@ export function resolveAppTheme(
   theme: string | undefined,
   resolvedTheme: string | undefined
 ): ResolvedAppTheme {
-  if (theme === "terminal") {
-    return "terminal"
-  }
-
   return resolvedTheme === "dark" ? "dark" : "light"
 }

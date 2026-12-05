@@ -76,24 +76,17 @@ export default function RootLayout({
                   var defaultTheme = 'system';
                   var theme = localStorage.getItem(storageKey) || defaultTheme;
 
-                  if (!isToolsRoute && theme === 'terminal') {
-                    theme = 'light';
-                    localStorage.setItem('${SITE_THEME_STORAGE_KEY}', 'light');
+                  // Terminal was retired; anyone who saved it goes back to system.
+                  if (theme === 'terminal') {
+                    theme = 'system';
+                    localStorage.setItem(storageKey, 'system');
                   }
 
                   var resolvedTheme = theme === 'system'
                     ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
                     : theme;
 
-                  document.documentElement.classList.remove('dark', 'terminal');
-                  if (resolvedTheme === 'terminal') {
-                    document.documentElement.classList.add('dark');
-                    document.documentElement.classList.add('terminal');
-                  } else if (resolvedTheme === 'dark') {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
+                  document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
                 } catch (e) {}
               })();
             `,

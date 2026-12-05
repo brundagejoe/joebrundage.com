@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Monitor, Moon, Sun, Terminal } from "lucide-react"
+import { Monitor, Moon, Sun } from "lucide-react"
 
 import { type AppTheme, useAppTheme } from "@/shared/lib/theme"
 import { cn } from "@/shared/lib/utils"
@@ -15,14 +15,10 @@ import {
 } from "@/shared/ui/dropdown-menu"
 
 type ThemeToggleProps = {
-  includeTerminal?: boolean
   triggerClassName?: string
 }
 
-export function ThemeToggle({
-  includeTerminal = false,
-  triggerClassName,
-}: ThemeToggleProps) {
+export function ThemeToggle({ triggerClassName }: ThemeToggleProps) {
   const { theme, setTheme, resolvedAppTheme } = useAppTheme()
   const [mounted, setMounted] = React.useState(false)
   const [open, setOpen] = React.useState(false)
@@ -54,8 +50,6 @@ export function ThemeToggle({
   const iconEl =
     theme === "system" ? (
       <Monitor className="size-5" />
-    ) : theme === "terminal" ? (
-      <Terminal className="size-5" />
     ) : resolvedAppTheme === "light" ? (
       <Sun className="size-5" />
     ) : (
@@ -75,14 +69,6 @@ export function ThemeToggle({
       value: "system",
     },
   ]
-
-  if (includeTerminal) {
-    themeOptions.push({
-      icon: <Terminal className="mr-2 size-4" />,
-      label: "Terminal",
-      value: "terminal",
-    })
-  }
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>

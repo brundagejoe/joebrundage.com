@@ -174,7 +174,7 @@ export function ToolsHeader() {
             </Combobox>
           </div>
           <div className="ml-auto shrink-0">
-            <ThemeToggle includeTerminal />
+            <ThemeToggle />
           </div>
         </div>
         {pendingTool ? (
