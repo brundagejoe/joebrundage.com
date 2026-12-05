@@ -13,26 +13,11 @@ export type ToolDefinition = {
 
 export const TOOLS: ToolDefinition[] = [
   {
-    code: "MS",
-    title: "Money Stuff",
-    href: "/tools/ms",
-    description:
-      "Recent Money Stuff columns from Bloomberg, linked through archive.ph.",
-    noindex: true,
-  },
-  {
     code: "NCK",
     title: "N Choose K Calculator",
     href: "/tools/nck",
     description:
       "Calculate combinations (nCk) and permutations (nPk) for any N and K, with exact results even for very large numbers.",
-  },
-  {
-    code: "ORGC",
-    title: "Org Chart Composer",
-    href: "/tools/orgc",
-    description:
-      "Write an org chart in a Mermaid-like text format and get a rendered chart with boxes and connectors, ready to copy as a PNG.",
   },
   {
     code: "BABT",
@@ -82,13 +67,6 @@ export const TOOLS: ToolDefinition[] = [
     href: "/tools/expected-value-primer",
     description:
       "An interactive introduction to expected value: weight each outcome by its probability to find a decision’s long-run average, and see what it doesn’t promise.",
-  },
-  {
-    code: "META",
-    title: "Meta Analyzer",
-    href: "/tools/meta-analyzer",
-    description:
-      "Compare meta tags across two sites and many paths at once, such as staging against production, and see which tags are missing, changed, or identical.",
   },
   {
     code: "PZA",
