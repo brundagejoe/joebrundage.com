@@ -33,7 +33,7 @@ export default function Page() {
     <HomeShell>
       {/* One rhythm: paragraph gap between a heading and its paragraphs and
           between paragraphs, section gap between sections (see home.css). */}
-      <div className="home-column mx-auto flex max-w-[60rem] flex-col px-6 pt-14 pb-32">
+      <div className="home-column mx-auto flex max-w-[60rem] flex-col px-6 pt-6 pb-32 sm:pt-14">
         <section>
           <h1>Joe Brundage</h1>
           <p>
