@@ -1,8 +1,7 @@
 export {
-  isToolsPath,
   resolveAppTheme,
+  RETIRED_TOOLS_THEME_STORAGE_KEY,
   SITE_THEME_STORAGE_KEY,
-  TOOLS_THEME_STORAGE_KEY,
   type AppTheme,
   type ResolvedAppTheme,
 } from "./theme-utils"

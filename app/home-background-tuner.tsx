@@ -1,10 +1,10 @@
 "use client"
 
-// Live DialKit controls for the home page background gradient. NOT mounted:
-// the page must not rely on DialKit. To tune again, render
+// Live DialKit controls for the site background gradient (every page). NOT
+// mounted: pages must not rely on DialKit. To tune again, render
 // <HomeBackgroundTuner /> in app/page.tsx (outside <HomeShell>), then bake the
-// values into the --home-bg-* / --home-header-* defaults in app/home.css and
-// unmount it. Defaults here match home.css.
+// values into the --site-bg-* / --site-header-* defaults in
+// app/site-chrome.css and unmount it. Defaults here match site-chrome.css.
 
 import { useEffect, useRef } from "react"
 import {
@@ -166,12 +166,12 @@ export function HomeBackgroundTuner() {
 
   const { shape, light, dark, header } = dial.values
   const vars: Record<string, string> = {
-    "--home-bg-light": gradient(shape, light),
-    "--home-bg-dark": gradient(shape, dark),
-    "--home-bg-attachment": shape.fixedToWindow ? "fixed" : "scroll",
-    "--home-header-bg-light": withOpacity(light.from, header.opacity),
-    "--home-header-bg-dark": withOpacity(dark.from, header.opacity),
-    "--home-header-blur": `${header.blur}px`,
+    "--site-bg-light": gradient(shape, light),
+    "--site-bg-dark": gradient(shape, dark),
+    "--site-bg-attachment": shape.fixedToWindow ? "fixed" : "scroll",
+    "--site-header-bg-light": withOpacity(light.from, header.opacity),
+    "--site-header-bg-dark": withOpacity(dark.from, header.opacity),
+    "--site-header-blur": `${header.blur}px`,
   }
   const varsKey = JSON.stringify(vars)
 

@@ -304,7 +304,7 @@ export function ExpectedValuePrimerClient({
   const sigma = payoffStandardDeviation(result)
 
   return (
-    <div className="plate min-h-screen bg-background pt-16">
+    <div className="plate min-h-screen pt-16">
       <article className="mx-auto max-w-[64rem] px-6 py-10">
         <Row
           note={

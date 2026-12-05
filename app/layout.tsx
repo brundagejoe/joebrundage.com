@@ -4,13 +4,15 @@ import {
   Source_Sans_3,
   Source_Serif_4,
 } from "next/font/google"
+import "allo-font"
 import "./globals.css"
+import "./site-chrome.css"
 import { SITE_NAME, SITE_URL } from "@/shared/lib/metadata"
 import { AppQueryProvider } from "@/shared/lib/query"
 import {
+  RETIRED_TOOLS_THEME_STORAGE_KEY,
   SITE_THEME_STORAGE_KEY,
   ThemeProvider,
-  TOOLS_THEME_STORAGE_KEY,
 } from "@/shared/lib/theme"
 import { HeaderRouter } from "@/widgets/header"
 import { Analytics } from "@vercel/analytics/react"
@@ -71,8 +73,9 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var isToolsRoute = window.location.pathname === '/tools' || window.location.pathname.startsWith('/tools/');
-                  var storageKey = isToolsRoute ? '${TOOLS_THEME_STORAGE_KEY}' : '${SITE_THEME_STORAGE_KEY}';
+                  // One theme for the whole site; tools no longer keep their own.
+                  var storageKey = '${SITE_THEME_STORAGE_KEY}';
+                  localStorage.removeItem('${RETIRED_TOOLS_THEME_STORAGE_KEY}');
                   var defaultTheme = 'system';
                   var theme = localStorage.getItem(storageKey) || defaultTheme;
 

@@ -171,7 +171,7 @@ export function BetaBernoulliInferenceClient() {
       : (report?.query.mode ?? "above")
 
   return (
-    <div className="plate min-h-screen bg-background pt-16">
+    <div className="plate min-h-screen pt-16">
       <div className="mx-auto max-w-[78rem] px-6 py-10">
         <form
           onSubmit={handleSubmit}

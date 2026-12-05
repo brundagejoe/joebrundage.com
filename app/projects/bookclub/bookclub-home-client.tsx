@@ -114,7 +114,7 @@ export function BookclubHomeClient({ isAuthed }: BookclubHomeClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-background pt-16">
+    <div className="min-h-screen pt-16">
       <section className="mx-auto max-w-4xl px-6 py-10">
         <h1 className="text-[1.9rem] leading-tight">Bookclub</h1>
         <p className="mt-4 max-w-[35em] opacity-80">

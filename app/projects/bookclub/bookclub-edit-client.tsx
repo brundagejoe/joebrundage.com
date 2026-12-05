@@ -344,7 +344,7 @@ export function BookclubEditClient({ clubId, isAuthed }: BookclubEditClientProps
 
   if (!isAuthed) {
     return (
-      <div className="min-h-screen bg-background pt-16">
+      <div className="min-h-screen pt-16">
         <section className="mx-auto max-w-3xl px-6 py-10">
           <p className="opacity-65">Log in to access this bookclub.</p>
           <NextLink
@@ -395,7 +395,7 @@ export function BookclubEditClient({ clubId, isAuthed }: BookclubEditClientProps
     : null
 
   return (
-    <div className="min-h-screen bg-background pt-16">
+    <div className="min-h-screen pt-16">
       <section className="mx-auto max-w-4xl px-6 py-10">
         {loading && !data ? <p className="opacity-50">Loading…</p> : null}
 

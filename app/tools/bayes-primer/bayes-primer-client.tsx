@@ -195,7 +195,7 @@ export function BayesPrimerClient({ canUseAiCustom }: BayesPrimerClientProps) {
   const likelihoodRatio = result.likelihood / result.falsePositive
 
   return (
-    <div className="min-h-screen bg-background pt-16">
+    <div className="min-h-screen pt-16">
       <article className="mx-auto max-w-[64rem] px-6 py-10">
         <Row
           note={

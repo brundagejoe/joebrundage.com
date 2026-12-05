@@ -1,6 +1,5 @@
 import { Link } from "@/shared/ui/link"
 import type { Metadata } from "next"
-import "allo-font"
 import "./home.css"
 import { HomeShell } from "./home-shell"
 

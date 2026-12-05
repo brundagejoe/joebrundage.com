@@ -163,7 +163,7 @@ export default function SampleSizeCalculatorPage() {
   const curveEnd = curve[curve.length - 1]
 
   return (
-    <div className="plate min-h-screen bg-background pt-16">
+    <div className="plate min-h-screen pt-16">
       <div className="mx-auto max-w-[78rem] px-6 py-10">
         <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[14rem_minmax(0,1fr)]">
           <div className="lg:sticky lg:top-24">

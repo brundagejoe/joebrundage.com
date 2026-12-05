@@ -1,0 +1,236 @@
+/* Site chrome: the page background and the header menu bar, on every page.
+   Imported by app/layout.tsx after globals.css. Values were tuned with
+   DialKit (app/home-background-tuner.tsx tunes the background).
+
+   Both headers (widgets/header: Header and ToolsHeader) carry the hooks used
+   here: data-site-header on the bar (and the mobile menu), .site-header-bar on
+   the row, .site-header-name on the name, .site-header-link on nav links. */
+
+/* ── Background ──────────────────────────────────────────────────────────────
+   Light: light gray to gray. Dark: near-black to dark gray. Fixed to the
+   window and painted on <body> so it covers everything; pages leave their own
+   background transparent. The header takes the gradient's start colour. */
+:root {
+  --site-bg-light: linear-gradient(
+    159deg,
+    oklch(0.9287 0 0) 25%,
+    62.5%,
+    oklch(0.8332 0 0) 100%
+  );
+  --site-bg-dark: linear-gradient(
+    159deg,
+    oklch(0.1512 0 0) 0%,
+    50%,
+    oklch(0.1974 0 0) 100%
+  );
+  --site-bg-attachment: fixed;
+  --site-header-bg-light: oklch(0.9287 0 0);
+  --site-header-bg-dark: oklch(0.1512 0 0);
+  --site-header-blur: 0px;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--site-bg-light);
+  background-attachment: var(--site-bg-attachment);
+}
+
+.dark body {
+  background: var(--site-bg-dark);
+  background-attachment: var(--site-bg-attachment);
+}
+
+/* ── Header menu bar ─────────────────────────────────────────────────────────
+   Each item (name, link, menu) has its own font settings: --nav-<item>-*. */
+:root {
+  --nav-name-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-name-size: 18px;
+  --nav-name-weight: 700;
+  --nav-name-spacing: 0em;
+  --nav-name-case: none;
+  --nav-name-style: normal;
+  --nav-name-opacity: 1;
+  --nav-name-axes: "ROND" 50;
+
+  --nav-link-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-link-size: 18px;
+  --nav-link-weight: 640;
+  --nav-link-spacing: 0em;
+  --nav-link-case: none;
+  --nav-link-style: normal;
+  --nav-link-opacity: 1;
+  --nav-link-axes: "ROND" 50;
+
+  --nav-menu-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-menu-size: 16px;
+  --nav-menu-weight: 500;
+  --nav-menu-spacing: 0em;
+  --nav-menu-case: none;
+  --nav-menu-style: normal;
+  --nav-menu-opacity: 1;
+  --nav-menu-axes: "ROND" 50;
+
+  --nav-height: 48px;
+  --nav-border: 8%;
+  --nav-border-dark: 18%;
+  --nav-link-gap: 24px;
+  --nav-icon-size: 24px;
+  --nav-button-size: 36px;
+  --nav-button-radius: 12px;
+  --nav-menu-radius: 12px;
+  --nav-menu-border: 15%;
+  --nav-menu-item-radius: 12px;
+}
+
+/* Allo throughout the header, its menus and the tool search popup. */
+[data-site-header],
+[data-site-header] *,
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-content"] *,
+[data-slot="combobox-content"],
+[data-slot="combobox-content"] * {
+  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "ROND" 50;
+}
+
+header[data-site-header] {
+  background: var(--site-header-bg-light);
+  backdrop-filter: blur(var(--site-header-blur));
+  -webkit-backdrop-filter: blur(var(--site-header-blur));
+}
+
+.dark header[data-site-header] {
+  background: var(--site-header-bg-dark);
+}
+
+/* Full-screen mobile menu */
+div[data-site-header] {
+  background: var(--site-header-bg-light);
+}
+
+.dark div[data-site-header] {
+  background: var(--site-header-bg-dark);
+}
+
+[data-site-header] .site-header-bar {
+  height: var(--nav-height);
+}
+
+header[data-site-header],
+[data-site-header] .site-header-bar {
+  border-bottom-color: color-mix(
+    in srgb,
+    currentColor var(--nav-border),
+    transparent
+  );
+}
+
+.dark header[data-site-header],
+.dark [data-site-header] .site-header-bar {
+  border-bottom-color: color-mix(
+    in srgb,
+    currentColor var(--nav-border-dark),
+    transparent
+  );
+}
+
+header[data-site-header] nav {
+  gap: var(--nav-link-gap);
+}
+
+/* Name */
+[data-site-header] .site-header-name {
+  font-family: var(--nav-name-font);
+  font-size: var(--nav-name-size);
+  font-weight: var(--nav-name-weight);
+  letter-spacing: var(--nav-name-spacing);
+  text-transform: var(--nav-name-case);
+  font-style: var(--nav-name-style);
+  opacity: var(--nav-name-opacity);
+  font-variation-settings: var(--nav-name-axes);
+}
+
+[data-site-header] .site-header-name:hover {
+  opacity: calc(var(--nav-name-opacity) * 0.7);
+}
+
+/* Links (and the mobile menu's "Menu" label) */
+[data-site-header] :is(.site-header-link, .site-header-bar > span) {
+  font-family: var(--nav-link-font);
+  font-size: var(--nav-link-size);
+  font-weight: var(--nav-link-weight);
+  letter-spacing: var(--nav-link-spacing);
+  text-transform: var(--nav-link-case);
+  font-style: var(--nav-link-style);
+  opacity: var(--nav-link-opacity);
+  font-variation-settings: var(--nav-link-axes);
+}
+
+[data-site-header] .site-header-link:is(:hover, [data-active]) {
+  opacity: 1;
+}
+
+/* Full-screen mobile menu links: same face, larger. */
+div[data-site-header] nav .site-header-link {
+  font-size: 24px;
+}
+
+/* Icon buttons (menu, theme toggle) */
+[data-site-header]
+  :is([data-slot="button"], [data-slot="dropdown-menu-trigger"]) {
+  width: var(--nav-button-size);
+  height: var(--nav-button-size);
+  border-radius: var(--nav-button-radius);
+}
+
+[data-site-header]
+  :is([data-slot="button"], [data-slot="dropdown-menu-trigger"])
+  svg {
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
+}
+
+/* Theme dropdown and tool search popup: the home page's black and white on
+   every page, whatever the surrounding page's palette. */
+:is([data-slot="dropdown-menu-content"], [data-slot="combobox-content"]) {
+  --popover: #fff;
+  --popover-foreground: #000;
+  --foreground: #000;
+  --accent: rgb(0 0 0 / 0.06);
+  --accent-foreground: #000;
+  --muted-foreground: #000;
+  --border: rgb(0 0 0 / 0.18);
+}
+
+.dark :is([data-slot="dropdown-menu-content"], [data-slot="combobox-content"]) {
+  --popover: #000;
+  --popover-foreground: #fff;
+  --foreground: #fff;
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #fff;
+  --muted-foreground: #fff;
+  --border: rgb(255 255 255 / 0.18);
+}
+
+:is([data-slot="dropdown-menu-content"], [data-slot="combobox-content"]) {
+  border-radius: var(--nav-menu-radius);
+  --tw-ring-color: color-mix(
+    in srgb,
+    currentColor var(--nav-menu-border),
+    transparent
+  );
+}
+
+[data-slot="dropdown-menu-content"]
+  :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-radio-item"]),
+[data-slot="combobox-content"] [data-slot="combobox-item"] {
+  border-radius: var(--nav-menu-item-radius);
+  font-family: var(--nav-menu-font);
+  font-size: var(--nav-menu-size);
+  font-weight: var(--nav-menu-weight);
+  letter-spacing: var(--nav-menu-spacing);
+  text-transform: var(--nav-menu-case);
+  font-style: var(--nav-menu-style);
+  opacity: var(--nav-menu-opacity);
+  font-variation-settings: var(--nav-menu-axes);
+}

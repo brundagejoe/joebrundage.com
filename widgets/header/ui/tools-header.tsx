@@ -107,12 +107,15 @@ export function ToolsHeader() {
   }
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-current/15 bg-background">
+    <header
+      data-site-header
+      className="fixed top-0 left-0 right-0 z-50 border-b border-current/15 bg-background"
+    >
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex h-16 items-center gap-6">
+        <div className="site-header-bar flex h-16 items-center gap-6">
           <Link
             href="/"
-            className="plate-label shrink-0 text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100"
+            className="site-header-link plate-label shrink-0 text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100"
           >
             Home
           </Link>
