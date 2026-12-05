@@ -22,6 +22,50 @@
   --muted-foreground: #fff;
 }
 
+/* ── Background ──────────────────────────────────────────────────────────────
+   Light: light gray to gray. Dark: near-black to dark gray. Fixed to the
+   window and painted on <body> so it covers everything; the header takes the
+   gradient's start colour. Tuned with app/home-background-tuner.tsx. */
+:is(:root:has(.home-page), html[data-home-page]) {
+  --home-bg-light: linear-gradient(
+    159deg,
+    oklch(0.9287 0 0) 25%,
+    62.5%,
+    oklch(0.8332 0 0) 100%
+  );
+  --home-bg-dark: linear-gradient(
+    159deg,
+    oklch(0.1512 0 0) 0%,
+    50%,
+    #202020 100%
+  );
+  --home-bg-attachment: fixed;
+  --home-header-bg-light: oklch(0.9287 0 0);
+  --home-header-bg-dark: oklch(0.1512 0 0);
+  --home-header-blur: 0px;
+}
+
+:is(:root:has(.home-page), html[data-home-page]) body {
+  min-height: 100vh;
+  background: var(--home-bg-light);
+  background-attachment: var(--home-bg-attachment);
+}
+
+:is(.dark:has(.home-page), html.dark[data-home-page]) body {
+  background: var(--home-bg-dark);
+  background-attachment: var(--home-bg-attachment);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) header[data-site-header] {
+  background: var(--home-header-bg-light);
+  backdrop-filter: blur(var(--home-header-blur));
+  -webkit-backdrop-filter: blur(var(--home-header-blur));
+}
+
+:is(.dark:has(.home-page), html.dark[data-home-page]) header[data-site-header] {
+  background: var(--home-header-bg-dark);
+}
+
 /* Two text styles, nothing else:
    header: h1–h6 · body: everything else. */
 .home-page {
@@ -41,7 +85,6 @@
   --home-measure: 34.5em;
 
   font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
-  background: var(--background);
   color: var(--foreground);
 }
 
@@ -136,18 +179,32 @@
   padding-top: var(--nav-height, 48px);
 }
 
-:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-bar {
+:is(:root:has(.home-page), html[data-home-page])
+  [data-site-header]
+  .site-header-bar {
   height: var(--nav-height);
 }
 
 :is(:root:has(.home-page), html[data-home-page]) header[data-site-header],
-:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-bar {
-  border-bottom-color: color-mix(in srgb, currentColor var(--nav-border), transparent);
+:is(:root:has(.home-page), html[data-home-page])
+  [data-site-header]
+  .site-header-bar {
+  border-bottom-color: color-mix(
+    in srgb,
+    currentColor var(--nav-border),
+    transparent
+  );
 }
 
 :is(.dark:has(.home-page), html.dark[data-home-page]) header[data-site-header],
-:is(.dark:has(.home-page), html.dark[data-home-page]) [data-site-header] .site-header-bar {
-  border-bottom-color: color-mix(in srgb, currentColor var(--nav-border-dark), transparent);
+:is(.dark:has(.home-page), html.dark[data-home-page])
+  [data-site-header]
+  .site-header-bar {
+  border-bottom-color: color-mix(
+    in srgb,
+    currentColor var(--nav-border-dark),
+    transparent
+  );
 }
 
 :is(:root:has(.home-page), html[data-home-page]) header[data-site-header] nav {
@@ -155,7 +212,9 @@
 }
 
 /* Name */
-:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-name {
+:is(:root:has(.home-page), html[data-home-page])
+  [data-site-header]
+  .site-header-name {
   font-family: var(--nav-name-font);
   font-size: var(--nav-name-size);
   font-weight: var(--nav-name-weight);
@@ -166,12 +225,16 @@
   font-variation-settings: var(--nav-name-axes);
 }
 
-:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-name:hover {
+:is(:root:has(.home-page), html[data-home-page])
+  [data-site-header]
+  .site-header-name:hover {
   opacity: calc(var(--nav-name-opacity) * 0.7);
 }
 
 /* Links (and the mobile menu's "Menu" label) */
-:is(:root:has(.home-page), html[data-home-page]) [data-site-header] :is(.site-header-link, .site-header-bar > span) {
+:is(:root:has(.home-page), html[data-home-page])
+  [data-site-header]
+  :is(.site-header-link, .site-header-bar > span) {
   font-family: var(--nav-link-font);
   font-size: var(--nav-link-size);
   font-weight: var(--nav-link-weight);
@@ -182,12 +245,17 @@
   font-variation-settings: var(--nav-link-axes);
 }
 
-:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-link:is(:hover, [data-active]) {
+:is(:root:has(.home-page), html[data-home-page])
+  [data-site-header]
+  .site-header-link:is(:hover, [data-active]) {
   opacity: 1;
 }
 
 /* Full-screen mobile menu links: same face, at the page's header size. */
-:is(:root:has(.home-page), html[data-home-page]) div[data-site-header] nav .site-header-link {
+:is(:root:has(.home-page), html[data-home-page])
+  div[data-site-header]
+  nav
+  .site-header-link {
   font-size: 24px;
 }
 
@@ -204,14 +272,22 @@
 }
 
 /* Theme dropdown */
-:is(:root:has(.home-page), html[data-home-page]) [data-slot="dropdown-menu-content"] {
+:is(:root:has(.home-page), html[data-home-page])
+  [data-slot="dropdown-menu-content"] {
   border-radius: var(--nav-menu-radius);
-  --tw-ring-color: color-mix(in srgb, currentColor var(--nav-menu-border), transparent);
+  --tw-ring-color: color-mix(
+    in srgb,
+    currentColor var(--nav-menu-border),
+    transparent
+  );
 }
 
 :is(:root:has(.home-page), html[data-home-page])
   [data-slot="dropdown-menu-content"]
-  :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-radio-item"]) {
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-radio-item"]
+  ) {
   border-radius: var(--nav-menu-item-radius);
   font-family: var(--nav-menu-font);
   font-size: var(--nav-menu-size);
