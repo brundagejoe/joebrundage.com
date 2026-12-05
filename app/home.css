@@ -1,0 +1,224 @@
+/* Home page restyle (Allo, black and white only). Everything here is scoped
+   to the home page so the rest of the site keeps the house style. Values
+   were tuned with DialKit and are final. */
+
+/* Colour tokens apply to the whole document while the home page is mounted,
+   so the fixed header and page background match. */
+:is(:root:has(.home-page), html[data-home-page]) {
+  --background: #fff;
+  --foreground: #000;
+  --border: rgb(0 0 0 / 0.18);
+  --accent: rgb(0 0 0 / 0.06);
+  --accent-foreground: #000;
+  --muted-foreground: #000;
+}
+
+:is(.dark:has(.home-page), html.dark[data-home-page]) {
+  --background: #000;
+  --foreground: #fff;
+  --border: rgb(255 255 255 / 0.18);
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #fff;
+  --muted-foreground: #fff;
+}
+
+/* Two text styles, nothing else:
+   header: h1–h6 · body: everything else. */
+.home-page {
+  --type-header-size: 24px;
+  --type-header-weight: 640;
+  --type-header-line-height: 0.98;
+  --type-header-spacing: 0em;
+  --type-header-roundness: 50;
+  --type-body-size: 18px;
+  --type-body-weight: 400;
+  --type-body-line-height: 1.45;
+  --type-body-spacing: 0em;
+  --type-body-roundness: 50;
+  --type-title-weight: 640;
+  --home-section-gap: 32px;
+  --home-paragraph-gap: 18px;
+  --home-measure: 34.5em;
+
+  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.home-page,
+.home-page *,
+.home-page *::before,
+.home-page *::after {
+  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
+  font-weight: var(--type-body-weight) !important;
+  letter-spacing: var(--type-body-spacing) !important;
+  text-transform: none !important;
+  font-variation-settings: "ROND" var(--type-body-roundness);
+}
+
+.home-page,
+.home-page *:not(svg, svg *) {
+  font-size: var(--type-body-size) !important;
+  line-height: var(--type-body-line-height) !important;
+}
+
+.home-page :is(h1, h2, h3, h4, h5, h6),
+.home-page :is(h1, h2, h3, h4, h5, h6) * {
+  font-size: var(--type-header-size) !important;
+  line-height: var(--type-header-line-height) !important;
+  font-weight: var(--type-header-weight) !important;
+  letter-spacing: var(--type-header-spacing) !important;
+  font-variation-settings: "ROND" var(--type-header-roundness);
+}
+
+/* Project names: run-in titles at the title weight. */
+.home-page .project-title {
+  font-weight: var(--type-title-weight) !important;
+}
+
+.home-page .home-column {
+  gap: var(--home-section-gap);
+}
+
+.home-page .home-column > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--home-paragraph-gap);
+  max-width: var(--home-measure);
+}
+
+/* ── Header menu bar (home page only) ───────────────────────────────────────
+   The header and the theme menu render outside .home-page, so these rules key
+   off :root:has(.home-page), or html[data-home-page] (set by home-shell.tsx)
+   where that :has() match is unreliable (seen in Safari).
+   Each item (name, link, menu) has its own font settings: --nav-<item>-*. */
+:is(:root:has(.home-page), html[data-home-page]) {
+  --nav-name-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-name-size: 18px;
+  --nav-name-weight: 700;
+  --nav-name-spacing: 0em;
+  --nav-name-case: none;
+  --nav-name-style: normal;
+  --nav-name-opacity: 1;
+  --nav-name-axes: "ROND" 50;
+
+  --nav-link-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-link-size: 18px;
+  --nav-link-weight: 640;
+  --nav-link-spacing: 0em;
+  --nav-link-case: none;
+  --nav-link-style: normal;
+  --nav-link-opacity: 1;
+  --nav-link-axes: "ROND" 50;
+
+  --nav-menu-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-menu-size: 16px;
+  --nav-menu-weight: 500;
+  --nav-menu-spacing: 0em;
+  --nav-menu-case: none;
+  --nav-menu-style: normal;
+  --nav-menu-opacity: 1;
+  --nav-menu-axes: "ROND" 50;
+
+  --nav-height: 48px;
+  --nav-border: 8%;
+  --nav-border-dark: 18%;
+  --nav-link-gap: 24px;
+  --nav-icon-size: 24px;
+  --nav-button-size: 36px;
+  --nav-button-radius: 12px;
+  --nav-menu-radius: 12px;
+  --nav-menu-border: 15%;
+  --nav-menu-item-radius: 12px;
+}
+
+.home-page {
+  padding-top: var(--nav-height, 48px);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-bar {
+  height: var(--nav-height);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) header[data-site-header],
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-bar {
+  border-bottom-color: color-mix(in srgb, currentColor var(--nav-border), transparent);
+}
+
+:is(.dark:has(.home-page), html.dark[data-home-page]) header[data-site-header],
+:is(.dark:has(.home-page), html.dark[data-home-page]) [data-site-header] .site-header-bar {
+  border-bottom-color: color-mix(in srgb, currentColor var(--nav-border-dark), transparent);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) header[data-site-header] nav {
+  gap: var(--nav-link-gap);
+}
+
+/* Name */
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-name {
+  font-family: var(--nav-name-font);
+  font-size: var(--nav-name-size);
+  font-weight: var(--nav-name-weight);
+  letter-spacing: var(--nav-name-spacing);
+  text-transform: var(--nav-name-case);
+  font-style: var(--nav-name-style);
+  opacity: var(--nav-name-opacity);
+  font-variation-settings: var(--nav-name-axes);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-name:hover {
+  opacity: calc(var(--nav-name-opacity) * 0.7);
+}
+
+/* Links (and the mobile menu's "Menu" label) */
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] :is(.site-header-link, .site-header-bar > span) {
+  font-family: var(--nav-link-font);
+  font-size: var(--nav-link-size);
+  font-weight: var(--nav-link-weight);
+  letter-spacing: var(--nav-link-spacing);
+  text-transform: var(--nav-link-case);
+  font-style: var(--nav-link-style);
+  opacity: var(--nav-link-opacity);
+  font-variation-settings: var(--nav-link-axes);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] .site-header-link:is(:hover, [data-active]) {
+  opacity: 1;
+}
+
+/* Full-screen mobile menu links: same face, at the page's header size. */
+:is(:root:has(.home-page), html[data-home-page]) div[data-site-header] nav .site-header-link {
+  font-size: 24px;
+}
+
+/* Buttons */
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] button {
+  width: var(--nav-button-size);
+  height: var(--nav-button-size);
+  border-radius: var(--nav-button-radius);
+}
+
+:is(:root:has(.home-page), html[data-home-page]) [data-site-header] button svg {
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
+}
+
+/* Theme dropdown */
+:is(:root:has(.home-page), html[data-home-page]) [data-slot="dropdown-menu-content"] {
+  border-radius: var(--nav-menu-radius);
+  --tw-ring-color: color-mix(in srgb, currentColor var(--nav-menu-border), transparent);
+}
+
+:is(:root:has(.home-page), html[data-home-page])
+  [data-slot="dropdown-menu-content"]
+  :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-radio-item"]) {
+  border-radius: var(--nav-menu-item-radius);
+  font-family: var(--nav-menu-font);
+  font-size: var(--nav-menu-size);
+  font-weight: var(--nav-menu-weight);
+  letter-spacing: var(--nav-menu-spacing);
+  text-transform: var(--nav-menu-case);
+  font-style: var(--nav-menu-style);
+  opacity: var(--nav-menu-opacity);
+  font-variation-settings: var(--nav-menu-axes);
+}

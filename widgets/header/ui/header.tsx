@@ -14,21 +14,25 @@ export function Header() {
   const pathname = usePathname()
   const currentPathname = pathname ?? ""
 
+  // The home page has its own restyled header (app/home.css) and name.
+  const isHome = currentPathname === "/"
   const navItems = [{ href: "/tools", label: "Tools" }]
 
   const isActive = (href: string) => currentPathname === href
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 border-b border-current/15 bg-background">
+      <header
+        data-site-header
+        className="fixed top-0 left-0 right-0 z-50 border-b border-current/15 bg-background">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="flex h-16 items-center justify-between">
+          <div className="site-header-bar flex h-16 items-center justify-between">
             {/* Logo/Name */}
             <Link
               href="/"
-              className="text-[1.2rem] transition-opacity hover:opacity-70"
+              className="site-header-name text-[1.2rem] transition-opacity hover:opacity-70"
             >
-              Joe Brundage
+              {isHome ? "joebrundage.com" : "Joe Brundage"}
             </Link>
 
             {/* Desktop Navigation */}
@@ -37,8 +41,9 @@ export function Header() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-active={isActive(item.href) || undefined}
                   className={cn(
-                    "plate-label text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100",
+                    "site-header-link plate-label text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100",
                     isActive(item.href) && "opacity-100"
                   )}
                 >
@@ -66,6 +71,7 @@ export function Header() {
 
       {/* Mobile Menu - Full Screen */}
       <div
+        data-site-header
         className={cn(
           "fixed inset-0 bg-background z-50 md:hidden",
           "transition-opacity duration-300",
@@ -76,7 +82,7 @@ export function Header() {
       >
         <div className="flex flex-col h-full">
           {/* Menu Header */}
-          <div className="flex h-16 items-center justify-between border-b border-current/15 px-6">
+          <div className="site-header-bar flex h-16 items-center justify-between border-b border-current/15 px-6">
             <span className="plate-label text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70">
               Menu
             </span>
@@ -97,8 +103,9 @@ export function Header() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileMenuOpen(false)}
+                data-active={isActive(item.href) || undefined}
                 className={cn(
-                  "text-left text-[1.75rem] opacity-70 transition-opacity hover:opacity-100",
+                  "site-header-link text-left text-[1.75rem] opacity-70 transition-opacity hover:opacity-100",
                   isActive(item.href) && "opacity-100"
                 )}
               >
