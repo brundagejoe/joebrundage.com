@@ -80,7 +80,7 @@ const LIGHT = {
   ...themeControls("oklch(0.9287 0 0)", "oklch(0.8332 0 0)"),
   fromStop: slider(25, 0, 100, 1),
 }
-const DARK = themeControls("oklch(0.1512 0 0)", "#202020")
+const DARK = themeControls("oklch(0.1512 0 0)", "oklch(0.1974 0 0)")
 
 const HEADER = {
   opacity: slider(1, 0, 1, 0.05),

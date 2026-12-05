@@ -37,7 +37,7 @@
     159deg,
     oklch(0.1512 0 0) 0%,
     50%,
-    #202020 100%
+    oklch(0.1974 0 0) 100%
   );
   --home-bg-attachment: fixed;
   --home-header-bg-light: oklch(0.9287 0 0);
