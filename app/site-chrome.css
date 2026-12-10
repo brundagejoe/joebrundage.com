@@ -7,15 +7,16 @@
    the row, .site-header-name on the name, .site-header-link on nav links. */
 
 /* ── Background ──────────────────────────────────────────────────────────────
-   Light: light gray to gray. Dark: near-black to dark gray. Fixed to the
+   Light: white to a faint warm off-white (hue 48).
+   Dark: near-black to dark gray. Fixed to the
    window and painted on <body> so it covers everything; pages leave their own
    background transparent. The header takes the gradient's start colour. */
 :root {
   --site-bg-light: linear-gradient(
     159deg,
-    oklch(0.9287 0 0) 25%,
+    oklch(1 0.005 48) 25%,
     62.5%,
-    oklch(0.8332 0 0) 100%
+    oklch(0.94 0.005 48) 100%
   );
   --site-bg-dark: linear-gradient(
     159deg,
@@ -24,7 +25,7 @@
     oklch(0.1974 0 0) 100%
   );
   --site-bg-attachment: fixed;
-  --site-header-bg-light: oklch(0.9287 0 0);
+  --site-header-bg-light: oklch(1 0.005 48);
   --site-header-bg-dark: oklch(0.1512 0 0);
   --site-header-blur: 0px;
 }
