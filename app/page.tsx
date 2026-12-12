@@ -73,7 +73,7 @@ export default function Page() {
             </Link>
             , but had fun going above and beyond implementing full brute force
             path tracing. Building a raytracer from scratch in C++ makes you
-            think hard about performance, and tests that you really know your
+            think hard about performance and tests that you really know your
             linear algebra. This was built before agentic coding was a thing,
             but I highly recommend people try and do it themselves.
           </Project>
