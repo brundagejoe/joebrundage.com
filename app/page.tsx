@@ -44,7 +44,7 @@ export default function Page() {
               Neighbor
             </Link>{" "}
             since my internship there in 2022. I went to Brigham Young
-            University and received a Bachelor’s degree in Computer Science,
+            University and received a Bachelor’s degree in Computer Science
             with an emphasis in animation. I like finding and working on the
             most important problems to a business. I enjoy working with people
             who are thoughtful, focused, and ambitious. I believe there are lots
