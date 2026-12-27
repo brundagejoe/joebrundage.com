@@ -44,7 +44,7 @@ body {
 /* ── Header menu bar ─────────────────────────────────────────────────────────
    Each item (name, link, menu) has its own font settings: --nav-<item>-*. */
 :root {
-  --nav-name-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-name-font: var(--font-allo);
   --nav-name-size: 18px;
   --nav-name-weight: 700;
   --nav-name-spacing: 0em;
@@ -53,7 +53,7 @@ body {
   --nav-name-opacity: 1;
   --nav-name-axes: "ROND" 50;
 
-  --nav-link-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-link-font: var(--font-allo);
   --nav-link-size: 18px;
   --nav-link-weight: 640;
   --nav-link-spacing: 0em;
@@ -62,7 +62,7 @@ body {
   --nav-link-opacity: 1;
   --nav-link-axes: "ROND" 50;
 
-  --nav-menu-font: "Allo", ui-sans-serif, system-ui, sans-serif;
+  --nav-menu-font: var(--font-allo);
   --nav-menu-size: 16px;
   --nav-menu-weight: 500;
   --nav-menu-spacing: 0em;
@@ -90,7 +90,7 @@ body {
 [data-slot="dropdown-menu-content"] *,
 [data-slot="combobox-content"],
 [data-slot="combobox-content"] * {
-  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-allo);
   font-variation-settings: "ROND" 50;
 }
 

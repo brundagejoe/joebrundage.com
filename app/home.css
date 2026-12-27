@@ -42,7 +42,7 @@
   --home-paragraph-gap: 18px;
   --home-measure: 34.5em;
 
-  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-allo);
   color: var(--foreground);
 }
 
@@ -50,7 +50,7 @@
 .home-page *,
 .home-page *::before,
 .home-page *::after {
-  font-family: "Allo", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-allo);
   font-weight: var(--type-body-weight) !important;
   letter-spacing: var(--type-body-spacing) !important;
   text-transform: none !important;

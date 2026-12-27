@@ -4,7 +4,7 @@ import {
   Source_Sans_3,
   Source_Serif_4,
 } from "next/font/google"
-import "allo-font"
+import localFont from "next/font/local"
 import "./globals.css"
 import "./site-chrome.css"
 import "@/shared/ui/reveal.css"
@@ -18,10 +18,29 @@ import {
 import { HeaderRouter } from "@/widgets/header"
 import { Analytics } from "@vercel/analytics/react"
 
+// Allo (header and home page) is on every page, so it's the one preloaded.
+// app/fonts/allo-latin.woff2 is allo-font's AlloVariableFriendly (roundness
+// fixed at 50, the only value the site uses) subset to Latin with every
+// axis and OpenType feature kept: 177 KB instead of 926 KB. Rebuild it with
+//   pyftsubset node_modules/allo-font/fonts/webfonts/AlloVariableFriendly.woff2 \
+//     --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2190-2193,U+2212,U+2215,U+2318,U+2325,U+21E7,U+FEFF,U+FFFD" \
+//     --layout-features='*' --flavor=woff2 --output-file=app/fonts/allo-latin.woff2
+// Licence: app/fonts/ALLO-OFL.txt.
+const allo = localFont({
+  src: "./fonts/allo-latin.woff2",
+  weight: "100 900",
+  style: "normal",
+  variable: "--font-allo",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+})
+
+// The Source fonts are only used on tool pages: don't preload them everywhere.
 const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  preload: false,
 })
 
 const sourceSerif = Source_Serif_4({
@@ -30,12 +49,14 @@ const sourceSerif = Source_Serif_4({
   axes: ["opsz"],
   variable: "--font-plate-serif",
   display: "swap",
+  preload: false,
 })
 
 const sourceCode = Source_Code_Pro({
   subsets: ["latin"],
   variable: "--font-code",
   display: "swap",
+  preload: false,
 })
 
 const HOME_TITLE = "Joe Brundage — Software Engineer"
@@ -65,7 +86,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sourceSans.variable} ${sourceCode.variable} ${sourceSerif.variable}`}
+      className={`${allo.variable} ${sourceSans.variable} ${sourceCode.variable} ${sourceSerif.variable}`}
       suppressHydrationWarning
     >
       <head>
