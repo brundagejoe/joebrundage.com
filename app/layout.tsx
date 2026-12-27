@@ -9,6 +9,7 @@ import "./globals.css"
 import "./site-chrome.css"
 import "@/shared/ui/reveal.css"
 import { SITE_NAME, SITE_URL } from "@/shared/lib/metadata"
+import { REVEAL_INTRO_SCRIPT } from "@/shared/lib/reveal-intro"
 import { AppQueryProvider } from "@/shared/lib/query"
 import {
   RETIRED_TOOLS_THEME_STORAGE_KEY,
@@ -115,7 +116,10 @@ export default function RootLayout({
                 } catch (e) {}
                 // Lets <Reveal> hide content before it animates in; without
                 // JavaScript this never runs and everything stays visible.
-                document.documentElement.setAttribute('data-reveal-js', '');
+                // Reduced motion: never hide anything.
+                if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                  document.documentElement.setAttribute('data-reveal-js', '');
+                }
               })();
             `,
           }}
@@ -128,6 +132,8 @@ export default function RootLayout({
             {children}
           </ThemeProvider>
         </AppQueryProvider>
+        {/* After the content: animates the first screen in before hydration. */}
+        <script dangerouslySetInnerHTML={{ __html: REVEAL_INTRO_SCRIPT }} />
         <Analytics />
       </body>
     </html>
