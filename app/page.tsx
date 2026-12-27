@@ -1,4 +1,5 @@
 import { Link } from "@/shared/ui/link"
+import { Reveal, RevealLines } from "@/shared/ui/reveal"
 import type { Metadata } from "next"
 import "./home.css"
 import { HomeShell } from "./home-shell"
@@ -21,9 +22,9 @@ function Project({
   children: React.ReactNode
 }) {
   return (
-    <p>
+    <Reveal as="p">
       <strong className="project-title">{title}.</strong> {children}
-    </p>
+    </Reveal>
   )
 }
 
@@ -34,8 +35,10 @@ export default function Page() {
           between paragraphs, section gap between sections (see home.css). */}
       <div className="home-column mx-auto flex max-w-[60rem] flex-col px-6 pt-6 pb-32 sm:pt-14">
         <section>
-          <h1>Joe Brundage</h1>
-          <p>
+          <RevealLines as="h1" variant="hero">
+            Joe Brundage
+          </RevealLines>
+          <Reveal as="p">
             Hello! I’m a Senior Software Engineer and I’ve been at{" "}
             <Link href="https://neighbor.com" external>
               Neighbor
@@ -47,11 +50,11 @@ export default function Page() {
             who are thoughtful, focused, and ambitious. I believe there are lots
             of hard problems that software can solve, and I love building those
             solutions.
-          </p>
+          </Reveal>
         </section>
 
         <section>
-          <h2>Some projects I’ve built</h2>
+          <RevealLines as="h2">Some projects I’ve built</RevealLines>
           <Project title="Bayesian A/B testing calculator">
             Bayesian statistics helps you make good decisions in low information
             environments. Running tests through this calculator allows you to
@@ -126,8 +129,8 @@ export default function Page() {
         </section>
 
         <section id="contact" className="scroll-mt-16">
-          <h2>Contact me</h2>
-          <p>
+          <RevealLines as="h2">Contact me</RevealLines>
+          <Reveal as="p">
             You can email me{" "}
             <Link href="mailto:joebrundage@icloud.com">here</Link> or message me
             on{" "}
@@ -135,7 +138,7 @@ export default function Page() {
               LinkedIn here
             </Link>
             .
-          </p>
+          </Reveal>
         </section>
       </div>
     </HomeShell>

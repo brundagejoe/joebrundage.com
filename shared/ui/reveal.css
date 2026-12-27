@@ -1,0 +1,58 @@
+/* Reveal: text rises a few pixels, sharpens from a blur, and fades in.
+   Modeled on public-goods.stripe.com. Use it through <Reveal> and
+   <RevealLines> in shared/ui/reveal.tsx; the knobs below are the only
+   values to tune, and they can be overridden on any ancestor.
+
+   Content is hidden only when html[data-reveal-js] is set (an inline
+   script in app/layout.tsx), so pages without JavaScript show everything. */
+
+:root {
+  --reveal-duration: 0.8s;
+  --reveal-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --reveal-distance: 10px;
+  --reveal-blur: 5px;
+  /* Starting scale. 1 is off (Stripe doesn't scale text); try 0.985 or 1.015. */
+  --reveal-scale: 1;
+}
+
+/* Bigger, slower entrance for a page's headline on first load. */
+[data-reveal="hero"] {
+  --reveal-duration: 1.1s;
+  --reveal-distance: 18px;
+  --reveal-blur: 7px;
+}
+
+[data-reveal] {
+  transition:
+    opacity var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0s),
+    transform var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0s),
+    filter var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0s);
+}
+
+html[data-reveal-js] [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance)) scale(var(--reveal-scale));
+  filter: blur(var(--reveal-blur));
+}
+
+/* Lines that were re-split after a resize show at once. */
+[data-reveal][data-reveal-instant] {
+  transition: none;
+}
+
+/* <RevealLines>: one block per visual line; transforms need a block box. */
+.reveal-line,
+.reveal-line > [data-reveal] {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-reveal-js] [data-reveal]:not([data-in]) {
+    transform: none;
+    filter: none;
+  }
+
+  [data-reveal] {
+    transition: none;
+  }
+}

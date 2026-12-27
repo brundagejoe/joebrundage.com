@@ -14,6 +14,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/shared/ui/combobox"
+import { Reveal } from "@/shared/ui/reveal"
 import { ThemeToggle } from "./theme-toggle"
 
 export function ToolsHeader() {
@@ -113,17 +114,19 @@ export function ToolsHeader() {
     >
       <div className="mx-auto max-w-7xl px-6">
         <div className="site-header-bar flex h-16 items-center gap-6">
-          <Link
-            href="/"
-            className="site-header-link plate-label shrink-0 text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100"
-          >
-            Home
-          </Link>
+          <Reveal className="shrink-0">
+            <Link
+              href="/"
+              className="site-header-link plate-label text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100"
+            >
+              Home
+            </Link>
+          </Reveal>
           {/* No onBlur close here: on touch the input blurs the moment a
               finger lands on an option, and closing then unmounts the option
               before its click is dispatched — the tap does nothing. Base UI
               dismisses the popup on outside press by itself. */}
-          <div className="min-w-0 flex-1 max-w-3xl">
+          <Reveal className="min-w-0 flex-1 max-w-3xl">
             <Combobox<ToolDefinition>
               open={open}
               onOpenChange={(nextOpen) => {
@@ -175,10 +178,10 @@ export function ToolsHeader() {
                 </ComboboxEmpty>
               </ComboboxContent>
             </Combobox>
-          </div>
-          <div className="ml-auto shrink-0">
+          </Reveal>
+          <Reveal className="ml-auto shrink-0">
             <ThemeToggle />
-          </div>
+          </Reveal>
         </div>
         {pendingTool ? (
           <div

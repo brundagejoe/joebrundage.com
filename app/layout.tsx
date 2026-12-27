@@ -7,6 +7,7 @@ import {
 import "allo-font"
 import "./globals.css"
 import "./site-chrome.css"
+import "@/shared/ui/reveal.css"
 import { SITE_NAME, SITE_URL } from "@/shared/lib/metadata"
 import { AppQueryProvider } from "@/shared/lib/query"
 import {
@@ -91,6 +92,9 @@ export default function RootLayout({
 
                   document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
                 } catch (e) {}
+                // Lets <Reveal> hide content before it animates in; without
+                // JavaScript this never runs and everything stays visible.
+                document.documentElement.setAttribute('data-reveal-js', '');
               })();
             `,
           }}

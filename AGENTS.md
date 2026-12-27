@@ -150,6 +150,7 @@ All shadcn/ui components are located in `shared/ui/`:
 - `separator.tsx` - Visual separator
 - `badge.tsx` - Badge component
 - `input-group.tsx` - Input with addons
+- `reveal.tsx` - Entrance animation for text (rise + blur + fade, staggered as it scrolls into view). Use `<Reveal as="p">` for blocks and `<RevealLines as="h1">` for plain-text headings revealed line by line; tune via the variables in `reveal.css`. Honors reduced motion.
 
 ### Using Components
 

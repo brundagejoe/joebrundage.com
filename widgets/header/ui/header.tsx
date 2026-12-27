@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react"
 
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import { Reveal } from "@/shared/ui/reveal"
 import { ThemeToggle } from "./theme-toggle"
 
 export function Header() {
@@ -28,33 +29,40 @@ export function Header() {
         <div className="mx-auto max-w-7xl px-6">
           <div className="site-header-bar flex h-16 items-center justify-between">
             {/* Logo/Name */}
-            <Link
-              href="/"
-              className="site-header-name text-[1.2rem] transition-opacity hover:opacity-70"
-            >
-              {isHome ? "joebrundage.com" : "Joe Brundage"}
-            </Link>
+            {/* Each item is wrapped (a div, not a span: .site-header-bar > span
+                is styled) so the entrance never slows the links' hover fade. */}
+            <Reveal>
+              <Link
+                href="/"
+                className="site-header-name text-[1.2rem] transition-opacity hover:opacity-70"
+              >
+                {isHome ? "joebrundage.com" : "Joe Brundage"}
+              </Link>
+            </Reveal>
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-8">
               {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  data-active={isActive(item.href) || undefined}
-                  className={cn(
-                    "site-header-link plate-label text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100",
-                    isActive(item.href) && "opacity-100"
-                  )}
-                >
-                  {item.label}
-                </Link>
+                <Reveal key={item.href}>
+                  <Link
+                    href={item.href}
+                    data-active={isActive(item.href) || undefined}
+                    className={cn(
+                      "site-header-link plate-label text-[0.8rem] font-medium uppercase tracking-[0.1em] opacity-70 transition-opacity hover:opacity-100",
+                      isActive(item.href) && "opacity-100"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </Reveal>
               ))}
-              <ThemeToggle />
+              <Reveal>
+                <ThemeToggle />
+              </Reveal>
             </nav>
 
             {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center gap-2">
+            <Reveal className="md:hidden flex items-center gap-2">
               <ThemeToggle />
               <Button
                 variant="ghost"
@@ -64,7 +72,7 @@ export function Header() {
               >
                 <Menu className="size-5" />
               </Button>
-            </div>
+            </Reveal>
           </div>
         </div>
       </header>
