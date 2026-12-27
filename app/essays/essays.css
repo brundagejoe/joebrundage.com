@@ -1,0 +1,234 @@
+/* Diagrams set in Departure Mono, drawn in the page's foreground colour so
+   they follow light and dark mode. The selectors outrank home.css, which
+   forces Allo on everything inside .home-page. */
+.home-page .essay-diagram,
+.home-page .essay-diagram *,
+.home-page .essay-falling-number {
+  font-family: "Departure Mono", ui-monospace, monospace !important;
+}
+
+.home-page .essay-diagram {
+  margin: 8px 0;
+  color: var(--foreground);
+}
+
+.home-page .essay-diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  height: auto;
+}
+
+/* Same box as the diagram's SVG, so the formula shares its centre line. */
+.essay-formula {
+  max-width: 540px;
+  text-align: center;
+}
+
+.essay-diagram-edge {
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.essay-diagram-node {
+  fill: var(--background);
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.essay-diagram-text {
+  fill: currentColor;
+  font-size: 15px;
+}
+
+.essay-diagram-muted {
+  fill-opacity: 0.55;
+}
+
+/* Linked terms: a word in the formula and the diagram part it names turn
+   the brand blue (the favicon's colour) together. */
+.essay-diagram,
+.essay-plug-in {
+  --essay-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.essay-term {
+  cursor: default;
+  outline: none;
+}
+
+.essay-term :is(text, tspan),
+.essay-diagram-edge,
+.essay-diagram-node {
+  transition: fill 120ms ease, stroke 120ms ease, opacity 120ms ease;
+}
+
+.essay-term[data-active] :is(text, tspan) {
+  fill: var(--brand);
+  fill-opacity: 1;
+}
+
+.essay-diagram-edge[data-active],
+.essay-diagram-node[data-active] {
+  stroke: var(--brand);
+}
+
+.essay-formula-word,
+.essay-prose-term {
+  transition: color 120ms ease;
+}
+
+.essay-formula-word[data-active],
+.essay-prose-term[data-active] {
+  color: var(--brand);
+}
+
+/* A formula slot holds its word and, when plugging in a sample, its number
+   in one grid cell; data-shown cross-fades from the word to the number. */
+.essay-formula-word {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.essay-formula-word > * {
+  grid-area: 1 / 1;
+}
+
+/* Swaps (a word becoming its number, the output appearing) blur and scale
+   as they fade, so the eye reads one thing changing rather than two things
+   overlapping. Arriving is slower than leaving. */
+.essay-formula-word > *,
+.essay-term .essay-swap {
+  transition:
+    fill 120ms ease,
+    opacity 320ms var(--essay-ease-out),
+    filter 320ms var(--essay-ease-out),
+    transform 320ms var(--essay-ease-out);
+}
+
+.essay-formula-value,
+.essay-formula-word:is([data-shown], [data-clearing]) .essay-formula-name,
+.essay-term .essay-swap:not([data-shown]) {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.9);
+  transition-duration: 180ms;
+}
+
+.essay-formula-word[data-shown] .essay-formula-value {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  transition-duration: 320ms;
+}
+
+/* A number that arrives as a falling copy takes the copy's place at once. */
+.essay-formula-word[data-shown][data-handed-off] .essay-formula-value {
+  transition: none;
+}
+
+.essay-swap {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.essay-swap-start {
+  transform-origin: left center;
+}
+
+/* The answer's reveal: a slower, softer blur-in than the other swaps, in
+   the brand blue, settling to the text colour so the eye lands on it. */
+.essay-formula-word[data-reveal][data-shown] .essay-formula-name {
+  transition-duration: 280ms;
+}
+
+.essay-formula-word[data-reveal] .essay-formula-value,
+.essay-term .essay-reveal:not([data-shown]) {
+  filter: blur(8px);
+  transform: scale(0.8);
+}
+
+.essay-formula-word[data-reveal][data-shown] .essay-formula-value,
+.essay-term .essay-reveal[data-shown] {
+  transition-duration: 700ms;
+  transition-delay: 80ms;
+}
+
+.essay-formula-word[data-reveal][data-shown] .essay-formula-value {
+  filter: blur(0);
+  transform: none;
+  animation: essay-settle-color 1600ms ease;
+}
+
+.essay-term .essay-reveal[data-shown] {
+  animation: essay-settle-fill 1600ms ease;
+}
+
+@keyframes essay-settle-color {
+  0%,
+  45% {
+    color: var(--brand);
+  }
+  100% {
+    color: currentColor;
+  }
+}
+
+@keyframes essay-settle-fill {
+  0%,
+  45% {
+    fill: var(--brand);
+  }
+  100% {
+    fill: currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .essay-formula-value,
+  .essay-formula-word:is([data-shown], [data-clearing]) .essay-formula-name,
+  .essay-term .essay-swap:not([data-shown]),
+  .essay-formula-word[data-reveal] .essay-formula-value {
+    filter: none;
+    transform: none;
+  }
+}
+
+/* Plug-in example: numbers fall from the diagram into the formula. */
+.essay-plug-in {
+  position: relative;
+  max-width: 540px;
+}
+
+.essay-falling-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.essay-falling-number {
+  position: absolute;
+  color: var(--brand);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.essay-replay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0.55;
+  transition:
+    opacity 150ms ease,
+    transform 160ms var(--essay-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .essay-replay:hover {
+    opacity: 1;
+  }
+}
+
+.essay-replay:active {
+  transform: scale(0.97);
+}
