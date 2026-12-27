@@ -9,14 +9,10 @@ import {
   type ElementType,
   type RefObject,
 } from "react"
-import { INTRO_ANIMATION_ID } from "@/shared/lib/reveal-intro"
 
 /*
  * Reveal: text rises, sharpens from a blur and fades in as it enters the
  * viewport (styles and knobs in ./reveal.css).
- *
- * What's on screen at load is animated before hydration by an inline
- * script (shared/lib/reveal-intro.ts); <Reveal> takes over from it.
  *
  * Every <Reveal> on the page shares one scheduler. Whatever is in view at
  * the same moment is revealed together, ordered top-to-bottom then
@@ -154,31 +150,7 @@ function start() {
   )
 }
 
-/*
- * The first screen is animated before hydration by the inline script in
- * shared/lib/reveal-intro.ts. Returns that animation if it ran on `el`.
- */
-function introAnimation(el: HTMLElement) {
-  return el.getAnimations?.().find((a) => a.id === INTRO_ANIMATION_ID)
-}
-
-/* Hand an intro-animated element over: mark it revealed underneath the
-   animation (without a transition), then drop the animation once done. */
-function adoptIntro(el: HTMLElement, intro: Animation) {
-  el.setAttribute("data-reveal-instant", "")
-  show(el, 0)
-  intro.finished.then(
-    () => intro.cancel(),
-    () => {}
-  )
-}
-
 function register(el: HTMLElement, delay: number, instant: boolean) {
-  const intro = introAnimation(el)
-  if (intro) {
-    adoptIntro(el, intro)
-    return
-  }
   if (instant || prefersReducedMotion()) {
     if (instant) el.setAttribute("data-reveal-instant", "")
     show(el, 0)
@@ -292,15 +264,6 @@ export function RevealLines<T extends ElementType = "p">({
     let cancelled = false
     const measure = () => {
       if (cancelled) return
-      // Revealed as a whole by the first-screen intro: its lines show at once.
-      const intro = introAnimation(el)
-      if (intro) {
-        intro.finished.then(
-          () => intro.cancel(),
-          () => {}
-        )
-        setInstant(true)
-      }
       const grouped: string[][] = []
       let lastTop: number | null = null
       el.querySelectorAll<HTMLElement>("[data-word]").forEach((word) => {
