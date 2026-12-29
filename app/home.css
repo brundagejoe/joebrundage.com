@@ -92,3 +92,77 @@
 .home-page {
   padding-top: var(--nav-height, 48px);
 }
+
+/* Project illustrations. Narrow screens: every project the same, the
+   drawing centred above its paragraph. Wide screens: a zig-zag, the drawings
+   hanging alternately left and right of one straight text column. */
+.home-page .project {
+  --project-figure-gap: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-page .project + .project {
+  margin-top: 10px;
+}
+
+.home-page .project-figure {
+  order: -1;
+  width: 170px;
+  align-self: center;
+  color: var(--foreground);
+}
+
+@media (min-width: 67rem) {
+  /* The drawings shrink from 210px to 160px as the window narrows, and the
+     whole column is centred with room for them on both sides. */
+  .home-page .home-column {
+    --project-figure-width: clamp(
+      160px,
+      calc((100vw - 48px - var(--home-measure)) / 2 - var(--project-figure-gap)),
+      210px
+    );
+    --project-hang: calc(var(--project-figure-width) + var(--project-figure-gap));
+    --project-figure-gap: 40px;
+    max-width: calc(var(--home-measure) + 2 * var(--project-hang) + 48px);
+    padding-inline: calc(24px + var(--project-hang));
+  }
+
+  .home-page .project {
+    display: grid;
+    grid-template-columns: var(--home-measure) var(--project-figure-width);
+    column-gap: var(--project-figure-gap);
+    align-items: center;
+    width: calc(var(--home-measure) + var(--project-hang));
+  }
+
+  .home-page .project-figure {
+    order: 1;
+    width: auto;
+    align-self: center;
+  }
+
+  .home-page .project:nth-child(odd of .project) {
+    grid-template-columns: var(--project-figure-width) var(--home-measure);
+    margin-left: calc(-1 * var(--project-hang));
+  }
+
+  .home-page .project:nth-child(odd of .project) .project-figure {
+    order: -1;
+  }
+}
+
+/* Raster ink drawings are black ink on a transparent background; flip
+   them to white ink in dark mode. */
+.home-page .project-figure .ink-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+:is(.dark .home-page, html.dark[data-home-page] .home-page)
+  .project-figure
+  .ink-image {
+  filter: invert(1);
+}
